@@ -1,1 +1,470 @@
 
+/* =========================================
+   LISTA DE TAREFAS
+   Visual moderno, profissional e com cores claras
+   ========================================= */
+
+:root {
+    --primary: #7186d8;
+    --primary-dark: #5369bd;
+    --primary-light: #edf0ff;
+
+    --background: #f6f8fc;
+    --surface: #ffffff;
+
+    --text: #30394d;
+    --text-secondary: #7d879b;
+
+    --border: #e9edf5;
+
+    --success: #42a985;
+    --success-light: #e8f7f0;
+
+    --warning: #d99a45;
+    --warning-light: #fff4e4;
+
+    --shadow: 0 5px 20px rgba(56, 72, 110, 0.06);
+
+    --radius: 16px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.container {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 35px 25px;
+}
+
+/* CABEÇALHO */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.brand h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #35415e;
+    letter-spacing: -0.5px;
+}
+
+.header-tag {
+    background: #eef1fa;
+    color: #66749a;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* PAINEL DE BOAS-VINDAS */
+
+.welcome {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #eaf0ff, #f0edff);
+    border: 1px solid #e5e9fa;
+    border-radius: 22px;
+    padding: 35px;
+    margin-bottom: 28px;
+}
+
+.welcome-label {
+    color: var(--primary-dark);
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.welcome h2 {
+    color: #344264;
+    font-size: 29px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #737f9b;
+    font-size: 14px;
+    max-width: 550px;
+}
+
+.welcome-decoration {
+    position: absolute;
+    right: 55px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 75px;
+    opacity: 0.18;
+}
+
+/* INDICADORES */
+
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 23px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 25px rgba(56, 72, 110, 0.09);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+}
+
+.total-icon {
+    background: #edf0ff;
+    color: #6378ce;
+}
+
+.completed-icon {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.pending-icon {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.stat-card h3 {
+    color: #35415e;
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+/* PROGRESSO */
+
+.progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+}
+
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.progress-heading h3 {
+    color: #46516c;
+    font-size: 15px;
+}
+
+.progress-heading span {
+    color: var(--primary-dark);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.progress-track {
+    height: 10px;
+    background: #edf0f6;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #91a4e9, #7789d8);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* LISTA DE TAREFAS */
+
+.tasks-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    color: #35415e;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.task-counter {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #fff;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.task-item:hover {
+    background: #fafbff;
+    border-color: #dce3f8;
+}
+
+.task-number {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #f0f2fb;
+    color: #7583b5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.task-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-description {
+    color: #46516a;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.task-status {
+    flex-shrink: 0;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.completed {
+    color: #348e70;
+    background: var(--success-light);
+}
+
+.completed .status-dot {
+    background: #42a985;
+}
+
+.pending {
+    color: #b77b2e;
+    background: var(--warning-light);
+}
+
+.pending .status-dot {
+    background: #d99a45;
+}
+
+/* RODAPÉ */
+
+footer {
+    text-align: center;
+    padding: 28px 10px 10px;
+    color: #9aa3b5;
+    font-size: 12px;
+}
+
+.footer-tech {
+    color: #7888c9;
+    font-weight: 600;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 700px) {
+
+    .container {
+        padding: 22px 15px;
+    }
+
+    header {
+        margin-bottom: 25px;
+    }
+
+    .brand h1 {
+        font-size: 18px;
+    }
+
+    .header-tag {
+        font-size: 10px;
+        padding: 7px 10px;
+    }
+
+    .welcome {
+        padding: 26px 22px;
+    }
+
+    .welcome h2 {
+        font-size: 23px;
+    }
+
+    .welcome-decoration {
+        right: 15px;
+        font-size: 50px;
+    }
+
+    .statistics {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+
+    .tasks-section {
+        padding: 20px 15px;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+    }
+
+    .task-item {
+        gap: 10px;
+        padding: 13px 10px;
+    }
+
+    .task-number {
+        width: 32px;
+        height: 32px;
+    }
+
+    .task-description {
+        font-size: 13px;
+    }
+
+    .status {
+        font-size: 10px;
+        padding: 6px 8px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .header-tag {
+        display: none;
+    }
+
+    .task-item {
+        flex-wrap: wrap;
+    }
+
+    .task-status {
+        margin-left: 42px;
+    }
+
+    .welcome-decoration {
+        display: none;
+    }
+}
