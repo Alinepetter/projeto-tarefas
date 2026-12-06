@@ -58,6 +58,7 @@ $progresso = $total > 0 ? round(($concluidas / $total) * 100) : 0;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de Tarefas | Painel</title>
     <link rel="stylesheet" href="assets/style.css">
+    
 </head>
 <body>
     <div class="container">
