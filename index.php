@@ -1,360 +1,163 @@
-
 <?php
-// ============================================
-// LISTA DE TAREFAS - CONSUMO DE API REST
-// ============================================
+// Endpoint JSON da sua API criada na Tarefa 3
+$apiUrl = "https://onrender.com";
 
-// Endereço público da API
-$apiUrl = getenv('API_URL') ?: 'https://lista-tarefas-2jxj.onrender.com/api/tarefas';
+// Faz a requisição HTTP GET usando cURL
+$ch = curl_init();
+curl_setopt($ch, CURLOPT_URL, $apiUrl);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_HTTPGET, true);
+curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
 
-// Consulta à API
-$curl = curl_init();
+$resposta = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
 
-curl_setopt_array($curl, [
-    CURLOPT_URL => $apiUrl,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_FOLLOWLOCATION => true,
-    CURLOPT_CONNECTTIMEOUT => 15,
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_HTTPHEADER => [
-        'Accept: application/json'
-    ]
-]);
-
-$resposta = curl_exec($curl);
-$erroCurl = curl_error($curl);
-$statusHttp = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-curl_close($curl);
-
-// Variáveis iniciais
 $tarefas = [];
-$erro = null;
+$erroApi = false;
 
-// Tratamento da resposta
-if ($resposta === false) {
-
-    $erro = "Não foi possível conectar à API.";
-
-} else {
-
-    // Localiza o início do JSON, ignorando avisos PHP anteriores
-    $inicioJson = strpos($resposta, '{');
-
-    if ($inicioJson !== false) {
-
-        $json = substr($resposta, $inicioJson);
-        $dados = json_decode($json, true);
-
-        if (
-            json_last_error() === JSON_ERROR_NONE &&
-            isset($dados['tarefas']) &&
-            is_array($dados['tarefas']) &&
-            $statusHttp >= 200 &&
-            $statusHttp < 300
-        ) {
-            $tarefas = $dados['tarefas'];
-
-        } else {
-            $erro = "A API retornou uma resposta inválida.";
-        }
-
-    } else {
-
-        $erro = "Não foi possível interpretar os dados da API.";
+if ($resposta !== false && $httpCode === 200) {
+    // Limpa eventuais avisos HTML antes do início do JSON, se houver
+    $inicioJson = strpos($resposta, '[');
+    $inicioObj = strpos($resposta, '{');
+    
+    if ($inicioJson !== false && ($inicioObj === false || $inicioJson < $inicioObj)) {
+        $resposta = substr($resposta, $inicioJson);
+    } elseif ($inicioObj !== false) {
+        $resposta = substr($resposta, $inicioObj);
     }
+
+    $dados = json_decode($resposta, true);
+
+    if (isset($dados['tarefas']) && is_array($dados['tarefas'])) {
+        $tarefas = $dados['tarefas'];
+    } elseif (is_array($dados)) {
+        $tarefas = $dados;
+    } else {
+        $erroApi = true;
+    }
+} else {
+    $erroApi = true;
 }
 
-// ============================================
-// INDICADORES
-// ============================================
-
+// Cálculos dinâmicos com base nos dados recebidos da API
 $total = count($tarefas);
 $concluidas = 0;
 
 foreach ($tarefas as $tarefa) {
-
-    $status = $tarefa['status'] ?? '';
-
-    if (
-        stripos($status, 'conclu') !== false ||
-        stripos($status, 'feito') !== false
-    ) {
+    $status = mb_strtolower($tarefa['status'] ?? '');
+    if ($status === 'concluída' || $status === 'concluida') {
         $concluidas++;
     }
 }
 
 $pendentes = $total - $concluidas;
-
-$percentual = $total > 0
-    ? round(($concluidas / $total) * 100)
-    : 0;
-
-// Proteção contra conteúdo HTML indevido
-function proteger($valor) {
-    return htmlspecialchars(
-        (string) $valor,
-        ENT_QUOTES,
-        'UTF-8'
-    );
-}
-
+$progresso = $total > 0 ? round(($concluidas / $total) * 100) : 0;
 ?>
-
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de Tarefas | Painel</title>
-
     <link rel="stylesheet" href="assets/style.css">
-
 </head>
-
 <body>
-
-<div class="container">
-
-    <!-- CABEÇALHO -->
-
-    <header>
-
-        <div class="brand">
-
-            <div class="brand-icon">
-                ✓
+    <div class="container">
+        <header>
+            <div class="brand">
+                <div class="brand-icon">✓</div>
+                <h1>Lista de Tarefas</h1>
             </div>
+            <span class="header-tag">SISTEMA INTEGRADO À API REST</span>
+        </header>
 
-            <h1>Lista de Tarefas</h1>
+        <section class="welcome">
+            <div class="welcome-label">PAINEL DE PRODUTIVIDADE</div>
+            <h2>Organize suas atividades!</h2>
+            <p>Acompanhe suas tarefas, visualize seu progresso e mantenha suas atividades organizadas. Os dados são carregados diretamente da API.</p>
+            <div class="welcome-decoration">✓</div>
+        </section>
 
-        </div>
-
-        <div class="header-tag">
-            SISTEMA INTEGRADO À API REST
-        </div>
-
-    </header>
-
-
-    <!-- BOAS-VINDAS -->
-
-    <section class="welcome">
-
-        <div class="welcome-label">
-            PAINEL DE PRODUTIVIDADE
-        </div>
-
-        <h2>Organize suas atividades!</h2>
-
-        <p>
-            Acompanhe suas tarefas, visualize seu progresso
-            e mantenha suas atividades organizadas.
-            Os dados são carregados diretamente da API.
-        </p>
-
-        <div class="welcome-decoration">
-            ✓
-        </div>
-
-    </section>
-
-
-    <!-- INDICADORES -->
-
-    <section class="statistics">
-
-        <div class="stat-card">
-
-            <div class="stat-icon total-icon">
-                ☷
+        <?php if ($erroApi): ?>
+            <div class="tasks-section" style="margin-bottom: 28px; border-color: #d99a45; background: #fff4e4;">
+                <p style="color: #b77b2e; font-weight: 600;">
+                    Aviso: Não foi possível carregar os dados da API (HTTP <?= $httpCode ?>). Atualize a página em alguns segundos caso o servidor do Render esteja iniciando.
+                </p>
             </div>
-
-            <div>
-
-                <div class="stat-label">
-                    TOTAL DE TAREFAS
-                </div>
-
-                <h3><?= $total ?></h3>
-
-            </div>
-
-        </div>
-
-
-        <div class="stat-card">
-
-            <div class="stat-icon completed-icon">
-                ✓
-            </div>
-
-            <div>
-
-                <div class="stat-label">
-                    CONCLUÍDAS
-                </div>
-
-                <h3><?= $concluidas ?></h3>
-
-            </div>
-
-        </div>
-
-
-        <div class="stat-card">
-
-            <div class="stat-icon pending-icon">
-                ◷
-            </div>
-
-            <div>
-
-                <div class="stat-label">
-                    PENDENTES
-                </div>
-
-                <h3><?= $pendentes ?></h3>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- PROGRESSO -->
-
-    <section class="progress-section">
-
-        <div class="progress-heading">
-
-            <h3>Progresso das atividades</h3>
-
-            <span><?= $percentual ?>%</span>
-
-        </div>
-
-        <div class="progress-track">
-
-            <div
-                class="progress-fill"
-                style="width: <?= $percentual ?>%;"
-            ></div>
-
-        </div>
-
-    </section>
-
-
-    <!-- LISTAGEM -->
-
-    <section class="tasks-section">
-
-        <div class="section-heading">
-
-            <h2>Minhas tarefas</h2>
-
-            <div class="task-counter">
-                <?= $total ?> atividades
-            </div>
-
-        </div>
-
-
-        <?php if ($erro): ?>
-
-            <p class="task-description">
-                <?= proteger($erro) ?>
-            </p>
-
-        <?php elseif ($total === 0): ?>
-
-            <p class="task-description">
-                Nenhuma tarefa cadastrada na API.
-            </p>
-
-        <?php else: ?>
-
-            <div class="task-list">
-
-                <?php foreach ($tarefas as $indice => $tarefa): ?>
-
-                    <?php
-
-                    $texto = $tarefa['texto'] ?? 'Tarefa sem descrição';
-                    $status = $tarefa['status'] ?? 'Pendente';
-
-                    $concluida =
-                        stripos($status, 'conclu') !== false ||
-                        stripos($status, 'feito') !== false;
-
-                    $classeStatus = $concluida
-                        ? 'completed'
-                        : 'pending';
-
-                    $textoStatus = $concluida
-                        ? 'Concluída'
-                        : proteger($status);
-
-                    ?>
-
-                    <div class="task-item">
-
-                        <div class="task-number">
-                            <?= $indice + 1 ?>
-                        </div>
-
-                        <div class="task-information">
-
-                            <div class="task-description">
-                                <?= proteger($texto) ?>
-                            </div>
-
-                        </div>
-
-                        <div class="task-status">
-
-                            <span class="status <?= $classeStatus ?>">
-
-                                <span class="status-dot"></span>
-
-                                <?= $textoStatus ?>
-
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                <?php endforeach; ?>
-
-            </div>
-
         <?php endif; ?>
 
-    </section>
+        <section class="statistics">
+            <div class="stat-card">
+                <div class="stat-icon total-icon">☷</div>
+                <div>
+                    <div class="stat-label">TOTAL DE TAREFAS</div>
+                    <h3><?= $total ?></h3>
+                </div>
+            </div>
 
+            <div class="stat-card">
+                <div class="stat-icon completed-icon">✓</div>
+                <div>
+                    <div class="stat-label">CONCLUÍDAS</div>
+                    <h3><?= $concluidas ?></h3>
+                </div>
+            </div>
 
-    <!-- RODAPÉ -->
+            <div class="stat-card">
+                <div class="stat-icon pending-icon">◷</div>
+                <div>
+                    <div class="stat-label">PENDENTES</div>
+                    <h3><?= $pendentes ?></h3>
+                </div>
+            </div>
+        </section>
 
-    <footer>
+        <section class="progress-section">
+            <div class="progress-heading">
+                <h3>Progresso das atividades</h3>
+                <span><?= $progresso ?>%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: <?= $progresso ?>%;"></div>
+            </div>
+        </section>
 
-        Sistema de gerenciamento de tarefas
+        <section class="tasks-section">
+            <div class="section-heading">
+                <h2>Minhas tarefas</h2>
+                <span class="task-counter"><?= $total ?> atividades</span>
+            </div>
 
-        <br>
+            <div class="task-list">
+                <?php foreach ($tarefas as $index => $tarefa): ?>
+                    <?php 
+                        $statusTexto = $tarefa['status'] ?? 'Pendente';
+                        $isConcluida = in_array(mb_strtolower($statusTexto), ['concluída', 'concluida']);
+                        $classeStatus = $isConcluida ? 'completed' : 'pending';
+                        $descricao = $tarefa['texto'] ?? $tarefa['titulo'] ?? $tarefa['descricao'] ?? 'Tarefa sem descrição';
+                    ?>
+                    <div class="task-item">
+                        <div class="task-number"><?= $index + 1 ?></div>
+                        <div class="task-information">
+                            <div class="task-description"><?= htmlspecialchars($descricao) ?></div>
+                        </div>
+                        <div class="task-status">
+                            <span class="status <?= $classeStatus ?>">
+                                <span class="status-dot"></span>
+                                <?= htmlspecialchars($statusTexto) ?>
+                            </span>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
 
-        Desenvolvido com
-        <span class="footer-tech">PHP + API REST</span>
-
-    </footer>
-
-</div>
-
+        <footer>
+            <p>Sistema de gerenciamento de tarefas</p>
+            <p class="footer-tech">Desenvolvido com PHP + API REST</p>
+        </footer>
+    </div>
 </body>
 </html>
