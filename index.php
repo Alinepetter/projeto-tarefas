@@ -1,71 +1,47 @@
 <?php
-// Lista de possíveis endpoints da sua API da Tarefa 3
-$endpoints = [
-    "https://api-lista-tarefas-eu2j.onrender.com/api/tarefas",
-    "https://onrender.com",
-    "https://onrender.com"
-];
+// Monta a URL completa da sua API da Tarefa 3
+$dominioApi = "https://api-lista-tarefas-eu2j.onrender.com";
+$endpoint = "/api/tarefas";
+$apiUrl = $dominioApi . $endpoint;
+
+// Faz a requisição HTTP GET usando cURL
+$ch = curl_init();
+curl_setopt($ch, CURLOPT_URL, $apiUrl);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_HTTPGET, true);
+curl_setopt($ch, CURLOPT_TIMEOUT, 25);
+curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+
+$resposta = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
 
 $tarefas = [];
 $erroApi = true;
-$httpCode = 0;
 
-foreach ($endpoints as $apiUrl) {
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $apiUrl);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_HTTPGET, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 20);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
+if ($resposta !== false && $httpCode === 200) {
+    // Localiza o início exato do JSON, descartando os Warnings que aparecem antes dele
+    $inicioJson = strpos($resposta, '{"mensagem"');
+    if ($inicioJson === false) {
+        $inicioJson = strpos($resposta, '{');
+    }
 
-    $resposta = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    if ($inicioJson !== false) {
+        $jsonPuro = substr($resposta, $inicioJson);
+        $dados = json_decode($jsonPuro, true);
 
-    if ($resposta !== false && $httpCode === 200) {
-        // Ignora eventuais avisos do PHP antes do início do JSON ([ ou {)
-        $inicioArray = strpos($resposta, '[');
-        $inicioObj = strpos($resposta, '{');
-
-        // Garante que não está pegando HTML (<)
-        $inicioHtml = stripos($resposta, '<!DOCTYPE');
-        if ($inicioHtml === false) {
-            $inicioHtml = stripos($resposta, '<html');
-        }
-
-        if ($inicioHtml === false) {
-            if ($inicioArray !== false && ($inicioObj === false || $inicioArray < $inicioObj)) {
-                $respostaLimpa = substr($resposta, $inicioArray);
-            } elseif ($inicioObj !== false) {
-                $respostaLimpa = substr($resposta, $inicioObj);
-            } else {
-                $respostaLimpa = $resposta;
-            }
-
-            $dados = json_decode($respostaLimpa, true);
-
-            if (json_last_error() === JSON_ERROR_NONE && is_array($dados)) {
-                if (isset($dados['tarefas']) && is_array($dados['tarefas'])) {
-                    $tarefas = $dados['tarefas'];
-                } elseif (isset($dados['dados']) && is_array($dados['dados'])) {
-                    $tarefas = $dados['dados'];
-                } else {
-                    $tarefas = $dados;
-                }
-                $erroApi = false;
-                break; // Encontrou o JSON válido, encerra o loop
-            }
+        if (json_last_error() === JSON_ERROR_NONE && isset($dados['tarefas']) && is_array($dados['tarefas'])) {
+            $tarefas = $dados['tarefas'];
+            $erroApi = false;
         }
     }
 }
 
-// Cálculos dinâmicos com base nos dados recebidos da API
+// Cálculos dinâmicos feitos exclusivamente com os dados recebidos da API
 $total = count($tarefas);
 $concluidas = 0;
 
 foreach ($tarefas as $tarefa) {
-    if (!is_array($tarefa)) continue;
     $status = mb_strtolower($tarefa['status'] ?? '');
     if ($status === 'concluída' || $status === 'concluida') {
         $concluidas++;
@@ -103,7 +79,7 @@ $progresso = $total > 0 ? round(($concluidas / $total) * 100) : 0;
         <?php if ($erroApi): ?>
             <div class="tasks-section" style="margin-bottom: 28px; border-color: #d99a45; background: #fff4e4;">
                 <p style="color: #b77b2e; font-weight: 600;">
-                    Aviso: Não foi possível ler o JSON da API (HTTP <?= $httpCode ?>). Verifique se o endereço /api/tarefas retorna JSON puro no navegador.
+                    Aviso: Não foi possível carregar os dados da API (HTTP <?= $httpCode ?>). Atualize a página em alguns segundos caso o servidor do Render esteja iniciando.
                 </p>
             </div>
         <?php endif; ?>
@@ -153,11 +129,10 @@ $progresso = $total > 0 ? round(($concluidas / $total) * 100) : 0;
             <div class="task-list">
                 <?php foreach ($tarefas as $index => $tarefa): ?>
                     <?php 
-                        if (!is_array($tarefa)) continue;
                         $statusTexto = $tarefa['status'] ?? 'Pendente';
                         $isConcluida = in_array(mb_strtolower($statusTexto), ['concluída', 'concluida']);
                         $classeStatus = $isConcluida ? 'completed' : 'pending';
-                        $descricao = $tarefa['texto'] ?? $tarefa['titulo'] ?? $tarefa['descricao'] ?? 'Tarefa sem descrição';
+                        $descricao = $tarefa['texto'] ?? 'Tarefa sem descrição';
                     ?>
                     <div class="task-item">
                         <div class="task-number"><?= $index + 1 ?></div>
